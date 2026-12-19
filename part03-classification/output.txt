@@ -1,0 +1,115 @@
+
+======================================================================
+1. Load the data
+======================================================================
+Shape: (569, 31)  (30 numeric features + diagnosis)
+   mean radius  mean texture  mean perimeter  mean area  diagnosis
+0        17.99         10.38          122.80     1001.0  malignant
+1        20.57         17.77          132.90     1326.0  malignant
+2        19.69         21.25          130.00     1203.0  malignant
+3        11.42         20.38           77.58      386.1  malignant
+4        20.29         14.34          135.10     1297.0  malignant
+
+Missing values: 0
+
+Class balance:
+diagnosis
+benign       357
+malignant    212
+Name: count, dtype: int64
+
+Average of a few features by class (malignant tumours are bigger and more irregular):
+           mean radius  mean area  mean concave points
+diagnosis                                             
+benign          12.147    462.790                0.026
+malignant       17.463    978.376                0.088
+
+======================================================================
+2. Train/test split (80/20, stratified)
+======================================================================
+train 455 rows (37.4% malignant), test 114 rows (36.8% malignant)
+
+======================================================================
+3. Logistic regression: coefficients and probabilities
+======================================================================
+Strongest pushes towards MALIGNANT (positive weights, per std dev):
+worst concavity        0.91
+mean concave points    0.95
+worst symmetry         1.06
+radius error           1.23
+worst texture          1.43
+
+Strongest pushes towards BENIGN (negative weights):
+compactness error         -0.91
+fractal dimension error   -0.59
+mean compactness          -0.44
+texture error             -0.41
+symmetry error            -0.33
+
+First 8 test rows: P(malignant), predicted class, actual class
+ P(malignant)  predicted  actual
+        0.000          0       0
+        1.000          1       1
+        0.043          0       0
+        0.576          1       1
+        0.509          1       0
+        0.001          0       0
+        0.762          1       1
+        0.001          0       0
+
+======================================================================
+4. Train seven classifiers (each: StandardScaler -> model; two tree depths)
+======================================================================
+
+======================================================================
+5. Results on the test set (114 rows, 42 malignant)
+======================================================================
+                  model  train acc  test acc  CV acc  precision  recall    F1  ROC AUC  FN  FP
+       Kernel SVM (rbf)      0.987     0.974   0.971      1.000   0.929 0.963    0.995   3   0
+    Logistic regression      0.987     0.965   0.978      0.975   0.929 0.951    0.996   3   1
+          Random forest      1.000     0.965   0.958      1.000   0.905 0.950    0.995   4   0
+           SVM (linear)      0.989     0.965   0.963      1.000   0.905 0.950    0.991   4   0
+              KNN (k=5)      0.978     0.956   0.965      0.974   0.905 0.938    0.982   4   1
+          Decision tree      1.000     0.930   0.925      0.905   0.905 0.905    0.925   4   4
+Decision tree (depth 4)      0.982     0.930   0.925      0.947   0.857 0.900    0.924   6   2
+            Naive Bayes      0.945     0.921   0.936      0.923   0.857 0.889    0.989   6   3
+
+FN = malignant tumours the model called benign (the dangerous mistake)
+FP = benign tumours flagged as malignant (a scare + extra tests)
+Baseline 'always say benign' accuracy: 0.632
+
+======================================================================
+6. Logistic regression: moving the decision threshold
+======================================================================
+predict() uses P >= 0.5. Lower the bar to catch more cancers (recall up),
+at the price of more false alarms (precision down).
+
+threshold 0.5: recall 0.929  precision 0.975  missed cancers (FN) 3  false alarms (FP) 1
+threshold 0.3: recall 0.976  precision 0.976  missed cancers (FN) 1  false alarms (FP) 1
+threshold 0.1: recall 0.976  precision 0.891  missed cancers (FN) 1  false alarms (FP) 5
+
+======================================================================
+7. Best model: Kernel SVM (rbf)
+======================================================================
+Confusion matrix (rows = actual benign/malignant, cols = predicted):
+[[72  0]
+ [ 3 39]]
+
+              precision    recall  f1-score   support
+
+      benign      0.960     1.000     0.980        72
+   malignant      1.000     0.929     0.963        42
+
+    accuracy                          0.974       114
+   macro avg      0.980     0.964     0.971       114
+weighted avg      0.975     0.974     0.973       114
+
+Random forest: top 8 feature importances
+worst perimeter         0.132
+worst radius            0.127
+mean concave points     0.113
+worst concave points    0.109
+worst area              0.099
+mean concavity          0.060
+mean perimeter          0.047
+mean area               0.043
