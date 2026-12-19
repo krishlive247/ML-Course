@@ -1,0 +1,83 @@
+   Country   Age   Salary Purchased
+0    India  44.0  72000.0        No
+1  Germany  27.0  48000.0       Yes
+2      USA  30.0  54000.0        No
+3  Germany  38.0  61000.0        No
+4      USA  40.0      NaN       Yes
+5    India  35.0  58000.0       Yes
+6  Germany   NaN  52000.0        No
+7    India  48.0  79000.0       Yes
+8      USA  50.0  83000.0        No
+9    India  37.0  67000.0       Yes
+
+Missing values per column:
+ Country      0
+Age          1
+Salary       1
+Purchased    0
+dtype: int64
+
+X:
+ [['India' 44.0 72000.0]
+ ['Germany' 27.0 48000.0]
+ ['USA' 30.0 54000.0]
+ ['Germany' 38.0 61000.0]
+ ['USA' 40.0 nan]
+ ['India' 35.0 58000.0]
+ ['Germany' nan 52000.0]
+ ['India' 48.0 79000.0]
+ ['USA' 50.0 83000.0]
+ ['India' 37.0 67000.0]]
+y: ['No' 'Yes' 'No' 'No' 'Yes' 'Yes' 'No' 'Yes' 'No' 'Yes']
+
+X_train:
+ [['Germany' nan 52000.0]
+ ['USA' 40.0 nan]
+ ['India' 44.0 72000.0]
+ ['Germany' 38.0 61000.0]
+ ['Germany' 27.0 48000.0]
+ ['India' 48.0 79000.0]
+ ['USA' 50.0 83000.0]
+ ['India' 35.0 58000.0]]
+X_test:
+ [['USA' 30.0 54000.0]
+ ['India' 37.0 67000.0]]
+y_train: ['No' 'Yes' 'No' 'No' 'Yes' 'Yes' 'No' 'Yes']
+y_test: ['No' 'Yes']
+
+Means learned from training set (Age, Salary): [   40.29 64714.29]
+X_train after imputing:
+ [['Germany' 40.285714285714285 52000.0]
+ ['USA' 40.0 64714.28571428572]
+ ['India' 44.0 72000.0]
+ ['Germany' 38.0 61000.0]
+ ['Germany' 27.0 48000.0]
+ ['India' 48.0 79000.0]
+ ['USA' 50.0 83000.0]
+ ['India' 35.0 58000.0]]
+
+Columns: ['encoder__x0_Germany', 'encoder__x0_India', 'encoder__x0_USA', 'remainder__x1', 'remainder__x2']
+X_train after encoding:
+ [[    1.       0.       0.      40.29 52000.  ]
+ [    0.       0.       1.      40.   64714.29]
+ [    0.       1.       0.      44.   72000.  ]
+ [    1.       0.       0.      38.   61000.  ]
+ [    1.       0.       0.      27.   48000.  ]
+ [    0.       1.       0.      48.   79000.  ]
+ [    0.       0.       1.      50.   83000.  ]
+ [    0.       1.       0.      35.   58000.  ]]
+
+Classes: ['No', 'Yes'] -> y_train: [0 1 0 0 1 1 0 1] y_test: [0 1]
+
+X_train after scaling:
+ [[ 1.    0.    0.    0.   -1.09]
+ [ 0.    0.    1.   -0.04  0.  ]
+ [ 0.    1.    0.    0.54  0.62]
+ [ 1.    0.    0.   -0.33 -0.32]
+ [ 1.    0.    0.   -1.93 -1.43]
+ [ 0.    1.    0.    1.12  1.22]
+ [ 0.    0.    1.    1.41  1.57]
+ [ 0.    1.    0.   -0.77 -0.57]]
+X_test after scaling:
+ [[ 0.    0.    1.   -1.5  -0.92]
+ [ 0.    1.    0.   -0.48  0.2 ]]
