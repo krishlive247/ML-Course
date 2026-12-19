@@ -1,0 +1,102 @@
+
+======================================================================
+1. Load the data
+======================================================================
+Shape: (1338, 7)
+   age     sex     bmi  children smoker     region      charges
+0   19  female  27.900         0    yes  southwest  16884.92400
+1   18    male  33.770         1     no  southeast   1725.55230
+2   28    male  33.000         3     no  southeast   4449.46200
+3   33    male  22.705         0     no  northwest  21984.47061
+4   32    male  28.880         0     no  northwest   3866.85520
+
+Missing values: 0
+
+Target 'charges':
+count     1338.0
+mean     13270.0
+std      12110.0
+min       1122.0
+25%       4740.0
+50%       9382.0
+75%      16640.0
+max      63770.0
+Name: charges, dtype: float64
+
+Average charges, smokers vs non-smokers:
+smoker
+no      8434.0
+yes    32050.0
+Name: charges, dtype: float64
+
+======================================================================
+2. Train/test split (80/20)
+======================================================================
+Train: (1070, 6)   Test: (268, 6)
+
+======================================================================
+3. Preprocessing
+======================================================================
+6 raw columns -> 8 features:
+['num__age', 'num__bmi', 'num__children', 'cat__sex_male', 'cat__smoker_yes', 'cat__region_northwest', 'cat__region_southeast', 'cat__region_southwest']
+
+======================================================================
+4. Multiple linear regression coefficients
+======================================================================
+Intercept: 8,955
+cat__smoker_yes          23651.0
+num__age                  3615.0
+num__bmi                  2036.0
+cat__region_southwest     -810.0
+cat__region_southeast     -658.0
+num__children              517.0
+cat__region_northwest     -371.0
+cat__sex_male              -19.0
+
+======================================================================
+5. Train six models
+======================================================================
+fitted Multiple linear
+fitted Polynomial (deg 2)
+fitted SVR (rbf)
+fitted Decision tree
+fitted Decision tree (depth 4)
+fitted Random forest
+
+======================================================================
+6. Evaluate on the test set
+======================================================================
+                         train R2  test R2  adj R2  CV R2   MAE $  RMSE $
+model                                                                    
+Random forest               0.905    0.877   0.873  0.841  2475.0  4368.0
+Polynomial (deg 2)          0.842    0.867   0.862  0.827  2730.0  4551.0
+Decision tree (depth 4)     0.865    0.864   0.860  0.837  2698.0  4593.0
+SVR (rbf)                   0.876    0.858   0.854  0.820  2380.0  4690.0
+Multiple linear             0.742    0.784   0.777  0.733  4181.0  5796.0
+Decision tree               0.998    0.707   0.698  0.675  3304.0  6740.0
+
+Baseline (always predict the training mean): MAE $9,593
+
+Note the unlimited decision tree: train R2 = 0.998 but much lower test R2.
+That gap is OVERFITTING: it memorised the training rows. Limiting depth
+or averaging many trees (random forest) fixes most of it.
+
+======================================================================
+7. Best model: Random forest
+======================================================================
+Random forest feature importances (share of total):
+cat__smoker_yes          0.666
+num__bmi                 0.190
+num__age                 0.125
+num__children            0.011
+cat__sex_male            0.003
+cat__region_southeast    0.002
+cat__region_southwest    0.002
+cat__region_northwest    0.001
+
+What-if predictions:
+ age  sex  bmi  children smoker    region  predicted $
+  30 male 25.0         1     no northeast       6117.0
+  30 male 25.0         1    yes northeast      19170.0
+  55 male 33.0         2     no northeast      13524.0
+  55 male 33.0         2    yes northeast      45534.0
