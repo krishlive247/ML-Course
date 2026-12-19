@@ -1,0 +1,82 @@
+
+======================================================================
+Step 2: Load ad_purchases.csv
+======================================================================
+   Age  EstimatedSalary  Purchased
+0   58           102000          1
+1   44           125000          0
+2   47            74000          1
+3   56           104000          1
+4   42            44000          1
+X shape (400, 2), y shape (400,)
+Share who bought: 44.5%
+
+======================================================================
+Step 3: Split 75/25 (stratify keeps the same buyer share in both)
+======================================================================
+train 300 rows, test 100 rows
+
+======================================================================
+Step 4: Scale the features (fit on train only!)
+======================================================================
+first 3 scaled training rows:
+ [[ 0.629  1.549]
+ [ 0.01  -1.539]
+ [-1.384 -0.727]]
+
+======================================================================
+Step 5: Fit logistic regression
+======================================================================
+intercept b0 = -0.627
+weights   b  = [2.936 1.12 ]  (Age, Salary, in scaled units)
+
+======================================================================
+Step 6: Predict one new person: age 30, salary 87,000
+======================================================================
+P(buy) = 0.060
+class  = 0
+
+======================================================================
+Step 7: Predict the test set: confusion matrix and accuracy
+======================================================================
+first 10 (predicted, actual):
+[[0 0]
+ [0 1]
+ [0 0]
+ [1 1]
+ [1 1]
+ [0 0]
+ [0 0]
+ [1 1]
+ [1 1]
+ [1 0]]
+
+confusion matrix  [[TN FP]
+                   [FN TP]]
+[[48  7]
+ [ 7 38]]
+accuracy = 0.860
+
+======================================================================
+Step 8: Plot the decision boundary
+======================================================================
+saved logistic_regression_boundary.png  (a straight line)
+
+======================================================================
+Steps 9-14: Six more classifiers, same split and scaling
+======================================================================
+              model  train acc  test acc  TN  FP  FN  TP
+   Kernel SVM (rbf)      0.900     0.900  49   6   4  41
+Logistic regression      0.887     0.860  48   7   7  38
+       SVM (linear)      0.887     0.850  47   8   7  38
+      Random forest      0.977     0.840  46   9   7  38
+        Naive Bayes      0.863     0.840  47   8   8  37
+          KNN (k=5)      0.920     0.830  44  11   6  39
+      Decision tree      0.997     0.830  46   9   8  37
+
+======================================================================
+Step 15: Compare the decision boundaries
+======================================================================
+saved decision_boundaries.png
+Straight lines: logistic regression, linear SVM.  Curves: kernel SVM, naive Bayes.
+Ragged/boxy: KNN, decision tree, random forest.
