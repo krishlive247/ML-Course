@@ -1,0 +1,79 @@
+
+======================================================================
+1. Load the data
+======================================================================
+Shape: (891, 15)
+    age     fare  sibsp  parch  pclass     sex embarked
+0  22.0   7.2500      1      0       3    male        S
+1  38.0  71.2833      1      0       1  female        C
+2  26.0   7.9250      0      0       3  female        S
+3  35.0  53.1000      1      0       1  female        S
+4  35.0   8.0500      0      0       3    male        S
+
+Missing values per column:
+age         177
+fare          0
+sibsp         0
+parch         0
+pclass        0
+sex           0
+embarked      2
+dtype: int64
+
+======================================================================
+2. Train/test split (80/20, stratified on the target)
+======================================================================
+Train: (712, 7), Test: (179, 7)
+Survival rate  train=0.383  test=0.385
+
+======================================================================
+3. Handle missing values
+======================================================================
+Learned numeric medians : {'age': 28.5, 'fare': 14.45, 'sibsp': 0.0, 'parch': 0.0}
+Learned category modes  : {'pclass': 3, 'sex': 'male', 'embarked': 'S'}
+Missing after imputation: 0 numeric, 0 categorical
+
+======================================================================
+4. Encode categorical data (one-hot)
+======================================================================
+New columns: ['pclass_1', 'pclass_2', 'pclass_3', 'sex_male', 'embarked_C', 'embarked_Q', 'embarked_S']
+   pclass_1  pclass_2  pclass_3  sex_male  embarked_C  embarked_Q  embarked_S
+0         0         0         1         1           0           0           1
+1         0         1         0         1           0           0           1
+2         1         0         0         1           0           0           1
+3         0         0         1         0           0           0           1
+4         0         1         0         0           0           0           1
+
+======================================================================
+5. Feature scaling (standardisation)
+======================================================================
+Before scaling (train):
+         age    fare  sibsp  parch
+mean  29.56   31.82   0.49   0.39
+std   13.03   48.06   1.06   0.84
+min    0.42    0.00   0.00   0.00
+max   80.00  512.33   8.00   6.00
+
+After scaling (train):
+        age   fare  sibsp  parch
+mean  0.00  -0.00  -0.00  -0.00
+std   1.00   1.00   1.00   1.00
+min  -2.24  -0.66  -0.47  -0.47
+max   3.88  10.01   7.08   6.70
+
+Test-set means after scaling (close to, not exactly, 0): {'age': -0.04, 'fare': 0.04, 'sibsp': 0.14, 'parch': -0.05}
+
+Final matrices: train (712, 11), test (179, 11)
+    age  fare  sibsp  parch  pclass_1  pclass_2  pclass_3  sex_male  embarked_C  embarked_Q  embarked_S
+0 -0.08  0.51  -0.47  -0.47       0.0       0.0       1.0       1.0         0.0         0.0         1.0
+1 -0.08 -0.66  -0.47  -0.47       0.0       1.0       0.0       1.0         0.0         0.0         1.0
+2 -0.08  3.96  -0.47  -0.47       1.0       0.0       0.0       1.0         0.0         0.0         1.0
+3 -0.89 -0.47  -0.47   0.73       0.0       0.0       1.0       0.0         0.0         0.0         1.0
+4  0.11 -0.12   0.48   0.73       0.0       1.0       0.0       0.0         0.0         0.0         1.0
+
+======================================================================
+6. Same steps as a Pipeline (+ a quick model to prove it's model-ready)
+======================================================================
+Pipeline output matches the manual steps: True
+Logistic regression test accuracy: 0.804
+Baseline (always predict 'died'):  0.615
