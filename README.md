@@ -4,6 +4,7 @@ Code for my Machine Learning course, one folder per part. Notes for each part li
 
 | Part | Folder |
 |---|---|
+| 00. Introduction to AI & ML | [part00-introduction](part00-introduction/) |
 | 01. Data Preprocessing | [part01-data-preprocessing](part01-data-preprocessing/) |
 | 02. Regression | [part02-regression](part02-regression/) |
 | 03. Classification | [part03-classification](part03-classification/) |
