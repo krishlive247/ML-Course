@@ -1,0 +1,93 @@
+
+======================================================================
+1. Load the data
+======================================================================
+Shape: (178, 14)  (13 chemical measurements + cultivar)
+   alcohol  flavanoids  color_intensity  proline    cultivar
+0    14.23        3.06             5.64   1065.0  cultivar_1
+1    13.20        2.76             4.38   1050.0  cultivar_1
+2    13.16        3.24             5.68   1185.0  cultivar_1
+3    14.37        3.49             7.80   1480.0  cultivar_1
+4    13.24        2.69             4.32    735.0  cultivar_1
+
+Class balance:
+cultivar
+cultivar_1    59
+cultivar_2    71
+cultivar_3    48
+Name: count, dtype: int64
+
+Average of a few features by class:
+            alcohol  flavanoids  color_intensity  proline
+cultivar                                                 
+cultivar_1    13.74        2.98             5.53  1115.71
+cultivar_2    12.28        2.08             3.09   519.51
+cultivar_3    13.15        0.78             7.40   629.90
+
+======================================================================
+2. Train/test split (75/25, stratified)
+======================================================================
+train 133 rows, test 45 rows
+test rows per class: {'cultivar_1': 15, 'cultivar_2': 18, 'cultivar_3': 12}
+
+======================================================================
+3. Logistic regression (softmax): one probability per class
+======================================================================
+classes_: ['cultivar_1', 'cultivar_2', 'cultivar_3']
+coef_ shape: (3, 13)  <- one row of 13 weights PER CLASS
+
+First 5 test wines: probability for each class (each row sums to 1)
+ cultivar_1  cultivar_2  cultivar_3  predicted     actual
+      0.001       0.001       0.997 cultivar_3 cultivar_3
+      0.867       0.132       0.001 cultivar_1 cultivar_1
+      0.001       0.998       0.002 cultivar_2 cultivar_2
+      0.926       0.069       0.005 cultivar_1 cultivar_1
+      0.002       0.008       0.990 cultivar_3 cultivar_3
+
+======================================================================
+4. One-vs-rest (3 separate yes/no models) vs softmax (one joint model)
+======================================================================
+OvR trained 3 binary models: 'cultivar_1' vs rest, 'cultivar_2' vs rest, 'cultivar_3' vs rest
+softmax      test accuracy 1.000
+one-vs-rest  test accuracy 1.000
+
+======================================================================
+5. Seven classifiers on 3 classes (each: StandardScaler -> model)
+======================================================================
+              model  train acc  test acc  CV acc  macro F1  errors
+Logistic regression      1.000     1.000   0.963     1.000       0
+   Kernel SVM (rbf)      1.000     1.000   0.963     1.000       0
+      Random forest      1.000     1.000   0.962     1.000       0
+       SVM (linear)      1.000     0.978   0.948     0.980       1
+        Naive Bayes      0.977     0.956   0.955     0.957       2
+          KNN (k=5)      0.977     0.933   0.955     0.933       3
+      Decision tree      1.000     0.889   0.933     0.893       5
+
+======================================================================
+6. Decision tree: 3x3 confusion matrix and per-class report
+======================================================================
+                   pred cultivar_1  pred cultivar_2  pred cultivar_3
+actual cultivar_1               12                3                0
+actual cultivar_2                1               17                0
+actual cultivar_3                1                0               11
+
+Diagonal = correct. Off-diagonal = which class got mistaken for which.
+
+              precision    recall  f1-score   support
+
+  cultivar_1      0.857     0.800     0.828        15
+  cultivar_2      0.850     0.944     0.895        18
+  cultivar_3      1.000     0.917     0.957        12
+
+    accuracy                          0.889        45
+   macro avg      0.902     0.887     0.893        45
+weighted avg      0.892     0.889     0.889        45
+
+macro avg    = plain average of the 3 classes (each class counts equally)
+weighted avg = average weighted by how many test rows each class has
+
+======================================================================
+7. Draw 3-class boundaries using two features: flavanoids and proline
+======================================================================
+saved multiclass_boundaries.png
+With 3 classes the plane is split into 3 regions; each model draws the borders its own way.

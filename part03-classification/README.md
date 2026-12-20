@@ -10,6 +10,9 @@ Predicting a **category** (bought / didn't buy, malignant / benign) instead of a
 | [logistic_regression_boundary.png](logistic_regression_boundary.png), [decision_boundaries.png](decision_boundaries.png) | Plots the follow-along makes |
 | [classification_models.py](classification_models.py) | Bigger example: seven classifiers on real breast cancer data, with full evaluation |
 | [output.txt](output.txt) | What the breast cancer script prints |
+| [multiclass_classification.py](multiclass_classification.py) | Multiclass example: three wine cultivars, seven classifiers, 3×3 confusion matrix |
+| [multiclass_output.txt](multiclass_output.txt), [multiclass_boundaries.png](multiclass_boundaries.png) | What the wine script prints and draws |
+| [data/wine.csv](data/wine.csv) | 178 wines, 13 chemical measurements + cultivar (3 classes). The [UCI Wine](https://archive.ics.uci.edu/dataset/109/wine) dataset, as shipped with scikit-learn |
 | [data/breast_cancer.csv](data/breast_cancer.csv) | 569 tumours, 30 measurements each + diagnosis. The [Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic) dataset, as shipped with scikit-learn |
 
 ## The models in one table
@@ -217,6 +220,124 @@ What to notice:
 - Random forest importances: worst perimeter, worst radius, mean/worst concave points, worst area. Size and irregular shape give malignancy away.
 - On real, many-feature data the simple linear models are almost as good as anything else. Kernel SVM and logistic regression trade first place depending on the metric.
 
+## Multiclass classification: three wine cultivars
+
+Everything so far had **two** classes. Many problems have more: which of 3 grape growers made this wine, which digit 0-9 is in this image, which of 5 product categories fits this text. [multiclass_classification.py](multiclass_classification.py) uses the UCI Wine data: 178 wines, 13 chemical measurements, 3 cultivars (59 / 71 / 48 wines). Full output: [multiclass_output.txt](multiclass_output.txt).
+
+Good news: **every classifier in scikit-learn already handles 3+ classes**. Your code barely changes. Follow along in the same notebook:
+
+### Step 16: Load the wine data
+
+```python
+wine = pd.read_csv("data/wine.csv")
+X = wine.drop(columns="cultivar")
+y = wine["cultivar"]                 # text labels are fine, no need to encode them
+print(y.value_counts())
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=0, stratify=y
+)
+```
+
+✅ Check: cultivar_2 71, cultivar_1 59, cultivar_3 48; 133 train rows, 45 test rows.
+
+### Step 17: Softmax logistic regression
+
+```python
+from sklearn.pipeline import Pipeline
+
+softmax = Pipeline([("scale", StandardScaler()), ("model", LogisticRegression(max_iter=5000))])
+softmax.fit(X_train, y_train)
+print(softmax.named_steps["model"].coef_.shape)   # (3, 13): one set of weights PER CLASS
+print(softmax.predict_proba(X_test)[:5].round(3))  # 3 columns, each row sums to 1
+```
+
+✅ Check: shape `(3, 13)`. The second test wine gets about `[0.867, 0.132, 0.001]`, so it predicts cultivar_1.
+
+How it works: one score `z_k` per class, then **softmax** `p_k = e^(z_k) / (e^(z_1) + e^(z_2) + e^(z_3))` turns the three scores into three probabilities that add up to 1. The biggest one wins. With two classes, softmax is exactly the sigmoid from Step 5.
+
+### Step 18: One-vs-rest, the other way to do it
+
+```python
+from sklearn.multiclass import OneVsRestClassifier
+
+ovr = Pipeline([("scale", StandardScaler()),
+                ("model", OneVsRestClassifier(LogisticRegression(max_iter=5000)))])
+ovr.fit(X_train, y_train)
+print(len(ovr.named_steps["model"].estimators_))   # 3 separate yes/no models
+```
+
+✅ Check: 3 models ("cultivar_1 vs rest", "cultivar_2 vs rest", "cultivar_3 vs rest"). Both approaches score 1.000 test accuracy here. SVC uses a third strategy internally, **one-vs-one**: one model per *pair* of classes (3 pairs here; 45 pairs for 10 classes) and a vote.
+
+### Step 19: All seven classifiers, unchanged
+
+Reuse the `models` loop from Steps 9-14 on the wine data (wrap each in a Pipeline with `StandardScaler`). For multiclass F1 pass `average="macro"`:
+
+```python
+from sklearn.metrics import f1_score
+print(f1_score(y_test, y_pred, average="macro"))
+```
+
+| Model | Train acc | Test acc | CV acc | Macro F1 | Errors (of 45) |
+|---|---|---|---|---|---|
+| Logistic regression | 1.000 | **1.000** | 0.963 | 1.000 | 0 |
+| Kernel SVM (rbf) | 1.000 | **1.000** | 0.963 | 1.000 | 0 |
+| Random forest | 1.000 | **1.000** | 0.962 | 1.000 | 0 |
+| SVM (linear) | 1.000 | 0.978 | 0.948 | 0.980 | 1 |
+| Naive Bayes | 0.977 | 0.956 | 0.955 | 0.957 | 2 |
+| KNN (k=5) | 0.977 | 0.933 | 0.955 | 0.933 | 3 |
+| Decision tree | 1.000 | 0.889 | 0.933 | 0.893 | 5 |
+
+The test set is only 45 wines, so 1 mistake = 2.2 points. Cross-validation (0.93 to 0.96) is the fairer comparison: real but small differences.
+
+### Step 20: Read a 3×3 confusion matrix
+
+```python
+print(confusion_matrix(y_test, y_pred))
+print(classification_report(y_test, y_pred, digits=3))
+```
+
+The decision tree's matrix (rows = actual, columns = predicted):
+
+|  | pred cultivar_1 | pred cultivar_2 | pred cultivar_3 |
+|---|---|---|---|
+| **actual cultivar_1** | **12** | 3 | 0 |
+| **actual cultivar_2** | 1 | **17** | 0 |
+| **actual cultivar_3** | 1 | 0 | **11** |
+
+- The **diagonal** is correct (12 + 17 + 11 = 40 of 45 → accuracy 0.889).
+- Off-diagonal cells say *which* classes get confused: mostly cultivar_1 called cultivar_2.
+- Precision and recall are now **per class**: recall of cultivar_1 = 12 / 15 = 0.800; precision of cultivar_1 = 12 / 14 = 0.857.
+- **Macro average** = plain mean over classes (each class counts the same; use it when small classes matter). **Weighted average** = weighted by class size.
+
+### Step 21: Draw three regions
+
+Using only two features (flavanoids and proline), the plane splits into **three** coloured regions. Compare with [multiclass_boundaries.png](multiclass_boundaries.png): logistic regression draws straight borders meeting at a point, kernel SVM draws curved ones, KNN and the forest draw ragged or boxy ones.
+
+```mermaid
+flowchart TD
+    A["Wine: 13 measurements"] --> S{"How do we get 3 classes?"}
+    S -- "Softmax (LogisticRegression default)" --> SM["One score per class: z1, z2, z3"]
+    SM --> SP["softmax: p_k = e^z_k / sum of e^z<br/>e.g. 0.867, 0.132, 0.001"]
+    S -- "One-vs-rest" --> O1["Model 1: cultivar_1 or not?"]
+    S -- "One-vs-rest" --> O2["Model 2: cultivar_2 or not?"]
+    S -- "One-vs-rest" --> O3["Model 3: cultivar_3 or not?"]
+    O1 --> OM["Most confident 'yes' wins"]
+    O2 --> OM
+    O3 --> OM
+    S -- "One-vs-one (SVC)" --> P1["1 vs 2"]
+    S -- "One-vs-one (SVC)" --> P2["1 vs 3"]
+    S -- "One-vs-one (SVC)" --> P3["2 vs 3"]
+    P1 --> V["Each pair votes; most votes wins"]
+    P2 --> V
+    P3 --> V
+    S -- "Natively (KNN, naive Bayes, trees, forest)" --> N["Majority class among neighbours / in the leaf,<br/>or largest posterior"]
+    SP --> R["Predicted cultivar"]
+    OM --> R
+    V --> R
+    N --> R
+```
+
 ## Evaluating classification models
 
 | Metric | Formula | Question it answers |
@@ -377,6 +498,9 @@ flowchart LR
 8. The unlimited decision tree scores 0.997 train accuracy and 0.83 test accuracy on the ad data. What is happening, and how does a random forest help?
 9. For cancer screening, would you rather raise recall or precision? What do you change in logistic regression to do it?
 10. Kernel SVM won on the ad data (0.90 vs 0.86 for logistic). Why?
+11. With 4 classes, how many binary models does one-vs-rest train? How many does one-vs-one train?
+12. In the wine tree's confusion matrix, row "actual cultivar_1" is `[12, 3, 0]`. What is cultivar_1's recall, and what mistake does the model make?
+13. Softmax gives a wine `[0.45, 0.40, 0.15]`. What is predicted, and why might you not trust it much?
 
 <details>
 <summary>Answers</summary>
@@ -391,5 +515,8 @@ flowchart LR
 8. Overfitting: it grew until each leaf held one point and memorised noise (the little islands in the plot). A forest averages many trees trained on different random samples and features, so the individual mistakes cancel out. Also limit `max_depth` / raise `min_samples_leaf`.
 9. Recall: a missed cancer is far worse than a false alarm. Lower the decision threshold (e.g. 0.5 → 0.3); in the script that cut missed cancers from 3 to 1.
 10. The true pattern is curved: rich people in their late 30s buy too, not only older people. A straight line can't bend around that group; the rbf kernel can.
+11. One-vs-rest: 4 (one per class). One-vs-one: 4 × 3 / 2 = 6 (one per pair of classes).
+12. Recall = 12 / (12 + 3 + 0) = 0.80. It calls 3 of the 15 cultivar_1 wines cultivar_2.
+13. Class 1 (highest probability), but it is a close call with class 2 (0.45 vs 0.40). Low top probability means low confidence; you might flag such rows for a human, or look at more features.
 
 </details>
