@@ -1,0 +1,148 @@
+
+==============================================================================
+1. Load the baskets
+==============================================================================
+Baskets: 9835
+Items per basket: median 3, mean 4.41, max 32
+Baskets with only 1 item: 2159 (22.0%)
+
+==============================================================================
+2. One-hot encode
+==============================================================================
+Shape: (9835, 169)
+Share of cells that are True: 2.61%  (very sparse)
+
+Top 15 items by support:
+whole milk          0.256
+other vegetables    0.193
+rolls/buns          0.184
+soda                0.174
+yogurt              0.140
+bottled water       0.111
+root vegetables     0.109
+tropical fruit      0.105
+shopping bags       0.099
+sausage             0.094
+pastry              0.089
+citrus fruit        0.083
+bottled beer        0.081
+newspapers          0.080
+canned beer         0.078
+
+Items bought in fewer than 1% of baskets: 81 of 169
+
+==============================================================================
+3. How min_support changes the result (and the speed of each algorithm)
+==============================================================================
+ min_support  baskets needed  itemsets  longest  apriori s  fpgrowth s  eclat s
+       0.050             492        31        2       0.01        0.03     0.02
+       0.030             295        63        2       0.01        0.08     0.02
+       0.020             197       122        3       0.02        0.05     0.03
+       0.010              98       333        3       0.05        0.07     0.04
+       0.005              49      1001        4       0.14        0.10     0.05
+All three algorithms found exactly the same itemsets at every setting.
+(Times depend on your computer; what matters is how they grow as min_support drops.)
+
+==============================================================================
+4. Mine rules: min_support = 0.01, min_confidence = 0.3
+==============================================================================
+333 frequent itemsets -> 125 rules
+
+==============================================================================
+5a. Top 10 rules by CONFIDENCE
+==============================================================================
+                                                  rule  support  confidence  lift  leverage  conviction
+  citrus fruit + root vegetables  ->  other vegetables    0.010       0.586 3.030     0.007       1.949
+root vegetables + tropical fruit  ->  other vegetables    0.012       0.585 3.021     0.008       1.941
+                         curd + yogurt  ->  whole milk    0.010       0.582 2.279     0.006       1.783
+             butter + other vegetables  ->  whole milk    0.011       0.574 2.245     0.006       1.746
+      root vegetables + tropical fruit  ->  whole milk    0.012       0.570 2.231     0.007       1.732
+              root vegetables + yogurt  ->  whole milk    0.015       0.563 2.203     0.008       1.704
+      domestic eggs + other vegetables  ->  whole milk    0.012       0.553 2.162     0.007       1.664
+           whipped/sour cream + yogurt  ->  whole milk    0.011       0.525 2.053     0.006       1.566
+          rolls/buns + root vegetables  ->  whole milk    0.013       0.523 2.047     0.007       1.561
+          other vegetables + pip fruit  ->  whole milk    0.014       0.518 2.025     0.007       1.543
+
+==============================================================================
+5b. Top 10 rules by LIFT
+==============================================================================
+                                                  rule  support  confidence  lift  leverage  conviction
+  citrus fruit + other vegetables  ->  root vegetables    0.010       0.359 3.295     0.007       1.390
+other vegetables + tropical fruit  ->  root vegetables    0.012       0.343 3.145     0.008       1.356
+                             beef  ->  root vegetables    0.017       0.331 3.040     0.012       1.333
+  citrus fruit + root vegetables  ->  other vegetables    0.010       0.586 3.030     0.007       1.949
+root vegetables + tropical fruit  ->  other vegetables    0.012       0.585 3.021     0.008       1.941
+    other vegetables + whole milk  ->  root vegetables    0.023       0.310 2.842     0.015       1.291
+                         curd + whole milk  ->  yogurt    0.010       0.385 2.761     0.006       1.400
+    rolls/buns + root vegetables  ->  other vegetables    0.012       0.502 2.595     0.007       1.620
+        root vegetables + yogurt  ->  other vegetables    0.013       0.500 2.584     0.008       1.613
+               tropical fruit + whole milk  ->  yogurt    0.015       0.358 2.568     0.009       1.341
+
+==============================================================================
+5c. Top 10 rules by LEVERAGE (extra baskets explained, weighs in how common the pair is)
+==============================================================================
+                                              rule  support  confidence   lift  leverage  conviction
+             root vegetables  ->  other vegetables   0.0474      0.4347 2.2466    0.0263      1.4267
+                  other vegetables  ->  whole milk   0.0748      0.3868 1.5136    0.0254      1.2140
+                   root vegetables  ->  whole milk   0.0489      0.4487 1.7560    0.0211      1.3504
+                            yogurt  ->  whole milk   0.0560      0.4016 1.5717    0.0204      1.2441
+                      yogurt  ->  other vegetables   0.0434      0.3112 1.6085    0.0164      1.1709
+              tropical fruit  ->  other vegetables   0.0359      0.3421 1.7678    0.0156      1.2258
+                    tropical fruit  ->  whole milk   0.0423      0.4031 1.5776    0.0155      1.2473
+other vegetables + whole milk  ->  root vegetables   0.0232      0.3098 2.8421    0.0150      1.2909
+          whipped/sour cream  ->  other vegetables   0.0289      0.4028 2.0819    0.0150      1.3506
+                whipped/sour cream  ->  whole milk   0.0322      0.4496 1.7598    0.0139      1.3527
+
+==============================================================================
+6. The whole-milk trap
+==============================================================================
+support(whole milk) = 0.256
+Rules ending in whole milk: 66 of 125 (53%)
+Their confidence: mean 0.43;  lift: mean 1.68
+Weakest ones (confidence looks fine, lift is close to 1):
+                         rule  support  confidence  lift  leverage  conviction
+   rolls/buns  ->  whole milk    0.057       0.308 1.205     0.010       1.076
+bottled water  ->  whole milk    0.034       0.311 1.217     0.006       1.080
+      sausage  ->  whole milk    0.030       0.318 1.245     0.006       1.092
+       coffee  ->  whole milk    0.019       0.322 1.261     0.004       1.098
+      waffles  ->  whole milk    0.013       0.331 1.294     0.003       1.112
+
+==============================================================================
+7. What leads to yogurt? (rules with yogurt on the right, lift > 1.5)
+==============================================================================
+support(yogurt) = 0.140   (using min_support 0.005 here to see more)
+                                                             rule  support  confidence  lift  leverage  conviction
+                                curd + tropical fruit  ->  yogurt    0.005       0.515 3.691     0.004       1.774
+fruit/vegetable juice + other vegetables + whole milk  ->  yogurt    0.005       0.485 3.480     0.004       1.672
+        root vegetables + tropical fruit + whole milk  ->  yogurt    0.006       0.475 3.402     0.004       1.638
+                  tropical fruit + whipped/sour cream  ->  yogurt    0.006       0.449 3.215     0.004       1.560
+       other vegetables + tropical fruit + whole milk  ->  yogurt    0.008       0.446 3.200     0.005       1.554
+                            cream cheese + whole milk  ->  yogurt    0.007       0.401 2.876     0.004       1.437
+             fruit/vegetable juice + other vegetables  ->  yogurt    0.008       0.391 2.805     0.005       1.414
+                     root vegetables + tropical fruit  ->  yogurt    0.008       0.386 2.770     0.005       1.403
+                                    curd + whole milk  ->  yogurt    0.010       0.385 2.761     0.006       1.400
+                      cream cheese + other vegetables  ->  yogurt    0.005       0.385 2.761     0.003       1.400
+
+==============================================================================
+8. Drop redundant rules
+==============================================================================
+Redundant: 2 of 125 rules
+  soda + yogurt  ->  whole milk  (confidence 0.383)
+  other vegetables + sausage  ->  whole milk  (confidence 0.377)
+Top 10 non-redundant rules with 2+ items on the left, by lift:
+                                                  rule  support  confidence  lift  leverage  conviction
+  citrus fruit + other vegetables  ->  root vegetables    0.010       0.359 3.295     0.007       1.390
+other vegetables + tropical fruit  ->  root vegetables    0.012       0.343 3.145     0.008       1.356
+  citrus fruit + root vegetables  ->  other vegetables    0.010       0.586 3.030     0.007       1.949
+root vegetables + tropical fruit  ->  other vegetables    0.012       0.585 3.021     0.008       1.941
+    other vegetables + whole milk  ->  root vegetables    0.023       0.310 2.842     0.015       1.291
+                         curd + whole milk  ->  yogurt    0.010       0.385 2.761     0.006       1.400
+    rolls/buns + root vegetables  ->  other vegetables    0.012       0.502 2.595     0.007       1.620
+        root vegetables + yogurt  ->  other vegetables    0.013       0.500 2.584     0.008       1.613
+               tropical fruit + whole milk  ->  yogurt    0.015       0.358 2.568     0.009       1.341
+     whipped/sour cream + yogurt  ->  other vegetables    0.010       0.490 2.533     0.006       1.582
+
+==============================================================================
+9. Plot
+==============================================================================
+Saved groceries_rules.png
