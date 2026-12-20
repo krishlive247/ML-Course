@@ -1,0 +1,253 @@
+
+======================================================================
+Step 2: Load the baskets
+======================================================================
+Number of baskets: 500
+   ['bread', 'eggs', 'burgers', 'burger buns', 'ketchup']
+   ['pasta', 'salsa', 'carrots', 'potatoes', 'chips']
+   ['lettuce', 'bread', 'parmesan', 'tomato sauce', 'nappies', 'baby wipes', 'pasta']
+   ['chicken', 'milk']
+   ['bread', 'rice', 'cereal']
+Items per basket: min 1, mean 4.5, max 11
+
+======================================================================
+Step 3: One-hot encode (one row per basket, one column per item)
+======================================================================
+Shape: (500, 36) (baskets x distinct items)
+   apples  baby wipes  bananas  biscuits  bread  burger buns  burgers  butter
+0   False       False    False     False   True         True     True   False
+1   False       False    False     False  False        False    False   False
+2   False        True    False     False   True        False    False   False
+3   False       False    False     False  False        False    False   False
+4   False       False    False     False   True        False    False   False
+
+======================================================================
+Step 4: How often is each item bought? (support of single items)
+======================================================================
+milk            0.424
+bread           0.274
+bananas         0.268
+eggs            0.246
+pasta           0.222
+coffee          0.216
+tomato sauce    0.188
+tea             0.178
+chips           0.162
+burgers         0.132
+burger buns     0.122
+biscuits        0.118
+potatoes        0.118
+salsa           0.114
+parmesan        0.110
+chicken         0.104
+rice            0.102
+cheese          0.094
+sugar           0.090
+water           0.088
+shampoo         0.086
+toilet paper    0.084
+butter          0.082
+yogurt          0.080
+orange juice    0.078
+apples          0.078
+cereal          0.076
+carrots         0.076
+soap            0.076
+chocolate       0.074
+frozen peas     0.072
+onions          0.070
+lettuce         0.070
+ketchup         0.068
+nappies         0.056
+baby wipes      0.034
+
+======================================================================
+Step 5: Support, confidence and lift by hand for  pasta -> tomato sauce
+======================================================================
+Baskets with pasta: 111, with tomato sauce: 94, with both: 83
+support(pasta, tomato sauce) = 83/500 = 0.166
+confidence(pasta -> sauce)   = 83/111 = 0.748
+support(sauce) alone         = 94/500 = 0.188
+lift = confidence / support(sauce) = 3.98
+
+======================================================================
+Step 6: Apriori written by hand (min_support = 0.05)
+======================================================================
+Size 1:   36 candidates ->  35 frequent
+Size 2:  595 candidates ->  35 frequent
+Size 3:   37 candidates ->   3 frequent
+Total frequent itemsets: 73
+
+======================================================================
+Step 7: Apriori with mlxtend
+======================================================================
+Frequent itemsets: 73 (hand-written version found 73 )
+ support                        itemsets  length
+   0.166            pasta + tomato sauce       2
+   0.116                    bread + milk       2
+   0.114                  bananas + milk       2
+   0.104           burger buns + burgers       2
+   0.102                     eggs + milk       2
+   0.098                  biscuits + tea       2
+   0.096                   coffee + milk       2
+   0.096                parmesan + pasta       2
+   0.094         parmesan + tomato sauce       2
+   0.094 parmesan + pasta + tomato sauce       3
+   0.090             milk + tomato sauce       2
+   0.088                    milk + pasta       2
+   0.084                   chips + salsa       2
+   0.080                      milk + tea       2
+   0.080                    bread + eggs       2
+   0.074                 bananas + bread       2
+   0.074                    chips + milk       2
+   0.074     milk + pasta + tomato sauce       3
+   0.072                  coffee + sugar       2
+   0.070                  bananas + eggs       2
+   0.064                bananas + coffee       2
+   0.064                    eggs + pasta       2
+   0.060                   coffee + eggs       2
+   0.060                 bananas + chips       2
+   0.058                  bread + coffee       2
+   0.058                 milk + potatoes       2
+   0.056                 bananas + pasta       2
+   0.056                  coffee + pasta       2
+   0.056                   bread + pasta       2
+   0.054                 biscuits + milk       2
+   0.054               burgers + ketchup       2
+   0.052             eggs + tomato sauce       2
+   0.052                 bananas + salsa       2
+   0.052                   bananas + tea       2
+   0.050            bread + tomato sauce       2
+   0.050                    chips + eggs       2
+   0.050           coffee + tomato sauce       2
+   0.050     eggs + pasta + tomato sauce       3
+
+======================================================================
+Step 8: Turn itemsets into rules (min_confidence = 0.3), sort by lift
+======================================================================
+44 rules
+                              rule  support  confidence  lift
+          burgers  ->  burger buns    0.104       0.788 6.458
+          burger buns  ->  burgers    0.104       0.852 6.458
+              ketchup  ->  burgers    0.054       0.794 6.016
+              burgers  ->  ketchup    0.054       0.409 6.016
+tomato sauce  ->  parmesan + pasta    0.094       0.500 5.208
+parmesan + pasta  ->  tomato sauce    0.094       0.979 5.208
+pasta + tomato sauce  ->  parmesan    0.094       0.566 5.148
+parmesan  ->  pasta + tomato sauce    0.094       0.855 5.148
+                 biscuits  ->  tea    0.098       0.831 4.666
+                 tea  ->  biscuits    0.098       0.551 4.666
+                  salsa  ->  chips    0.084       0.737 4.548
+                  chips  ->  salsa    0.084       0.519 4.548
+        tomato sauce  ->  parmesan    0.094       0.500 4.545
+        parmesan  ->  tomato sauce    0.094       0.855 4.545
+pasta  ->  parmesan + tomato sauce    0.094       0.423 4.505
+parmesan + tomato sauce  ->  pasta    0.094       1.000 4.505
+    tomato sauce  ->  milk + pasta    0.074       0.394 4.473
+    milk + pasta  ->  tomato sauce    0.074       0.841 4.473
+    eggs + tomato sauce  ->  pasta    0.050       0.962 4.331
+    eggs + pasta  ->  tomato sauce    0.050       0.781 4.156
+           tomato sauce  ->  pasta    0.166       0.883 3.977
+           pasta  ->  tomato sauce    0.166       0.748 3.977
+               pasta  ->  parmesan    0.096       0.432 3.931
+               parmesan  ->  pasta    0.096       0.873 3.931
+    pasta  ->  milk + tomato sauce    0.074       0.333 3.704
+                 coffee  ->  sugar    0.072       0.333 3.704
+    milk + tomato sauce  ->  pasta    0.074       0.822 3.704
+                 sugar  ->  coffee    0.072       0.800 3.704
+                salsa  ->  bananas    0.052       0.456 1.702
+                chips  ->  bananas    0.060       0.370 1.382
+                   chips  ->  eggs    0.050       0.309 1.255
+    pasta + tomato sauce  ->  eggs    0.050       0.301 1.224
+                   eggs  ->  bread    0.080       0.325 1.187
+                potatoes  ->  milk    0.058       0.492 1.159
+            tomato sauce  ->  milk    0.090       0.479 1.129
+                biscuits  ->  milk    0.054       0.458 1.079
+                   chips  ->  milk    0.074       0.457 1.077
+                     tea  ->  milk    0.080       0.449 1.060
+    pasta + tomato sauce  ->  milk    0.074       0.446 1.051
+                  coffee  ->  milk    0.096       0.444 1.048
+                 bananas  ->  milk    0.114       0.425 1.003
+                   bread  ->  milk    0.116       0.423 0.998
+                    eggs  ->  milk    0.102       0.415 0.978
+                   pasta  ->  milk    0.088       0.396 0.935
+
+======================================================================
+Step 9: Keep the strong, simple rules (lift > 1.5, one item on the right)
+======================================================================
+                              rule  support  confidence  lift
+          burgers  ->  burger buns    0.104       0.788 6.458
+          burger buns  ->  burgers    0.104       0.852 6.458
+              ketchup  ->  burgers    0.054       0.794 6.016
+              burgers  ->  ketchup    0.054       0.409 6.016
+parmesan + pasta  ->  tomato sauce    0.094       0.979 5.208
+pasta + tomato sauce  ->  parmesan    0.094       0.566 5.148
+                 biscuits  ->  tea    0.098       0.831 4.666
+                 tea  ->  biscuits    0.098       0.551 4.666
+                  salsa  ->  chips    0.084       0.737 4.548
+                  chips  ->  salsa    0.084       0.519 4.548
+        tomato sauce  ->  parmesan    0.094       0.500 4.545
+        parmesan  ->  tomato sauce    0.094       0.855 4.545
+parmesan + tomato sauce  ->  pasta    0.094       1.000 4.505
+    milk + pasta  ->  tomato sauce    0.074       0.841 4.473
+    eggs + tomato sauce  ->  pasta    0.050       0.962 4.331
+    eggs + pasta  ->  tomato sauce    0.050       0.781 4.156
+           tomato sauce  ->  pasta    0.166       0.883 3.977
+           pasta  ->  tomato sauce    0.166       0.748 3.977
+               pasta  ->  parmesan    0.096       0.432 3.931
+               parmesan  ->  pasta    0.096       0.873 3.931
+                 coffee  ->  sugar    0.072       0.333 3.704
+    milk + tomato sauce  ->  pasta    0.074       0.822 3.704
+                 sugar  ->  coffee    0.072       0.800 3.704
+                salsa  ->  bananas    0.052       0.456 1.702
+
+======================================================================
+Step 10: The popular-item trap: high confidence, lift about 1
+======================================================================
+                          rule  support  confidence  lift
+            potatoes  ->  milk    0.058       0.492 1.159
+        tomato sauce  ->  milk    0.090       0.479 1.129
+            biscuits  ->  milk    0.054       0.458 1.079
+               chips  ->  milk    0.074       0.457 1.077
+                 tea  ->  milk    0.080       0.449 1.060
+pasta + tomato sauce  ->  milk    0.074       0.446 1.051
+              coffee  ->  milk    0.096       0.444 1.048
+             bananas  ->  milk    0.114       0.425 1.003
+               bread  ->  milk    0.116       0.423 0.998
+                eggs  ->  milk    0.102       0.415 0.978
+               pasta  ->  milk    0.088       0.396 0.935
+support(milk) = 0.424  <- milk is in that share of ALL baskets anyway
+
+======================================================================
+Step 11: Eclat: same itemsets, counted with basket-ID sets
+======================================================================
+Eclat frequent itemsets: 73
+  ['pasta', 'tomato sauce']  support 0.166
+  ['bread', 'milk']  support 0.116
+  ['bananas', 'milk']  support 0.114
+  ['burger buns', 'burgers']  support 0.104
+  ['eggs', 'milk']  support 0.102
+  ['biscuits', 'tea']  support 0.098
+  ['coffee', 'milk']  support 0.096
+  ['parmesan', 'pasta']  support 0.096
+Same itemsets and supports as Apriori: True
+
+======================================================================
+Step 12: FP-Growth gives the same answer
+======================================================================
+FP-Growth frequent itemsets: 73
+Same set of itemsets as Apriori: True
+
+======================================================================
+Step 13: Plot support vs confidence, coloured by lift
+======================================================================
+Saved rules_scatter.png
+
+======================================================================
+Step 14: Recommend: what should we suggest for this basket?
+======================================================================
+  ['pasta']  ->  [('tomato sauce', (0.75, 3.98)), ('parmesan', (0.43, 3.93))]
+  ['pasta', 'tomato sauce']  ->  [('parmesan', (0.57, 5.15)), ('eggs', (0.3, 1.22))]
+  ['burgers', 'milk']  ->  [('burger buns', (0.79, 6.46)), ('ketchup', (0.41, 6.02))]
+  ['tea']  ->  [('biscuits', (0.55, 4.67))]
+  ['apples']  ->  []
