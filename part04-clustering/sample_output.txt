@@ -1,0 +1,124 @@
+
+======================================================================
+Step 2: Load mall_customers.csv
+======================================================================
+   CustomerID  Gender  Age  AnnualIncome_k  SpendingScore
+0           1  Female   49              15             24
+1           2  Female   25              16             75
+2           3    Male   53              17             24
+3           4    Male   22              17             78
+4           5  Female   22              17             69
+       CustomerID    Age  AnnualIncome_k  SpendingScore
+count       200.0  200.0           200.0          200.0
+mean        100.5   39.7            59.7           49.7
+std          57.9   13.3            25.7           25.2
+min           1.0   18.0            15.0            1.0
+25%          50.8   30.0            44.0           25.0
+50%         100.5   37.5            57.0           49.5
+75%         150.2   49.0            80.0           70.2
+max         200.0   70.0           124.0           99.0
+X shape (200, 2)  (no y: this is unsupervised learning)
+
+======================================================================
+Step 3: Look at the raw data
+======================================================================
+saved raw_customers.png  (your eye probably sees 5 blobs)
+
+======================================================================
+Step 4: Elbow method: WCSS for k = 1..10
+======================================================================
+k= 1  WCSS=    258174
+k= 2  WCSS=    167924
+k= 3  WCSS=     92807
+k= 4  WCSS=     59973
+k= 5  WCSS=     32735
+k= 6  WCSS=     26488
+k= 7  WCSS=     21105
+k= 8  WCSS=     17688
+k= 9  WCSS=     16263
+k=10  WCSS=     14797
+saved elbow.png
+
+======================================================================
+Step 5: Fit K-Means with k = 5
+======================================================================
+first 10 cluster labels: [4 2 4 2 2 4 4 2 2 4]
+customers per cluster: [83 36 24 33 24]
+centroids (income k$, spending score):
+[[55.18 49.77]
+ [86.19 82.89]
+ [26.62 75.75]
+ [90.24 15.15]
+ [26.79 20.75]]
+WCSS = 32735, iterations = 3
+
+======================================================================
+Step 6: Plot the clusters and centroids
+======================================================================
+saved kmeans_clusters.png
+
+======================================================================
+Step 7: Which cluster does a new customer join?
+======================================================================
+income  30k, score 85  ->  cluster 2
+income 100k, score 10  ->  cluster 3
+income  60k, score 50  ->  cluster 0
+
+======================================================================
+Step 8: Silhouette score for k = 2..10 (higher is better, max 1)
+======================================================================
+k= 2  silhouette=0.371
+k= 3  silhouette=0.494
+k= 4  silhouette=0.530
+k= 5  silhouette=0.609
+k= 6  silhouette=0.589
+k= 7  silhouette=0.555
+k= 8  silhouette=0.485
+k= 9  silhouette=0.446
+k=10  silhouette=0.425
+
+======================================================================
+Step 9: Dendrogram (Ward linkage)
+======================================================================
+last 6 merge heights (biggest jumps = natural cut):
+[102. 121. 234. 248. 401. 411.]
+saved dendrogram.png
+
+======================================================================
+Step 10: Agglomerative clustering with 5 clusters
+======================================================================
+customers per cluster: [35 82 39 22 22]
+cross-tab K-Means (rows) vs hierarchical (columns):
+hc       0   1   2   3   4
+kmeans                    
+0        1  81   1   0   0
+1        0   0  36   0   0
+2        0   0   2   0  22
+3       33   0   0   0   0
+4        1   1   0  22   0
+adjusted Rand index (1 = identical groupings): 0.933
+
+======================================================================
+Step 11: Plot the hierarchical clusters
+======================================================================
+saved hierarchical_clusters.png
+
+======================================================================
+Step 12: Profile each K-Means segment
+======================================================================
+         customers  income_k  score   age  share_female                             segment
+Cluster                                                                                    
+0               83      55.2   49.8  45.2          0.54        Standard: average everything
+1               36      86.2   82.9  33.2          0.44               Target: rich spenders
+2               24      26.6   75.8  25.4          0.58  Careless: low income, big spenders
+3               33      90.2   15.2  38.8          0.61                Careful: rich savers
+4               24      26.8   20.8  45.7          0.71     Sensible: low income, low spend
+
+======================================================================
+Step 13: Two moons: K-Means vs hierarchical vs DBSCAN
+======================================================================
+K-Means (k=2)                       ARI = 0.470, clusters found = 2, noise points = 0
+Hierarchical, single linkage        ARI = 1.000, clusters found = 2, noise points = 0
+DBSCAN (eps=0.3, min_samples=5)     ARI = 0.993, clusters found = 2, noise points = 1
+saved kmeans_vs_dbscan.png
+K-Means cuts straight through both moons: it can only make round, convex blobs.

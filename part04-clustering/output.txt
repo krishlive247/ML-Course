@@ -1,0 +1,85 @@
+
+======================================================================
+1. Load the data and hide the labels
+======================================================================
+Shape: (178, 13)  (13 measurements, no label used for clustering)
+Hidden truth: {'cultivar_1': 59, 'cultivar_2': 71, 'cultivar_3': 48}
+
+======================================================================
+2. Why scale? K-Means on raw vs scaled features
+======================================================================
+Feature ranges (std):
+proline              314.91
+magnesium             14.28
+alcalinity_of_ash      3.34
+color_intensity        2.32
+
+K-Means on RAW features:    ARI vs truth = 0.371
+K-Means on SCALED features: ARI vs truth = 0.897
+Proline (std ~315) dominates the raw distances, so raw K-Means mostly clusters by proline alone.
+
+======================================================================
+3. Choose k: elbow and silhouette (scaled data)
+======================================================================
+ k      WCSS   silhouette
+ 2    1659.0   0.268
+ 3    1277.9   0.285
+ 4    1180.7   0.246
+ 5    1110.4   0.203
+ 6    1044.5   0.196
+ 7     996.0   0.139
+ 8     944.6   0.158
+Silhouette peaks at k = 3, and WCSS drops much less after 3: both point to 3 groups.
+
+======================================================================
+4-5. Seven clusterings, graded with ARI (vs truth) and silhouette
+======================================================================
+                 method  clusters  noise        sizes  ARI vs truth  silhouette
+                K-Means         3      0 [65, 62, 51]         0.897       0.285
+       Gaussian mixture         3      0 [64, 63, 51]         0.880       0.284
+    Hierarchical (ward)         3      0 [64, 58, 56]         0.790       0.277
+Hierarchical (complete)         3      0 [69, 58, 51]         0.577       0.204
+       DBSCAN (eps=2.3)         2     42     [94, 42]         0.384       0.174
+ Hierarchical (average)         3      0  [174, 3, 1]        -0.005       0.158
+  Hierarchical (single)         3      0  [174, 3, 1]        -0.007       0.183
+
+ARI: 1 = same grouping as the real cultivars, 0 = no better than random labels.
+DBSCAN struggles in 13 dimensions: one eps cannot fit clusters of different density.
+Single linkage 'chains' points together: one giant cluster plus two tiny ones.
+
+======================================================================
+6. K-Means clusters vs the real cultivars
+======================================================================
+cluster      0   1   2
+cultivar              
+cultivar_1   0   0  59
+cultivar_2  65   3   3
+cultivar_3   0  48   0
+
+If each cluster is named after its majority cultivar, 172 of 178 wines (96.6%) land in the right group, without ever seeing a label.
+
+======================================================================
+7. Profile: mean of each measurement per K-Means cluster (original units)
+======================================================================
+                              cluster 0  cluster 1  cluster 2  spread (sd)
+flavanoids                         2.05       0.82       3.00         2.19
+od280/od315_of_diluted_wines       2.80       1.70       3.16         2.07
+proline                          510.17     619.06    1100.23         1.87
+total_phenols                      2.25       1.68       2.85         1.86
+color_intensity                    2.97       7.23       5.45         1.84
+alcohol                           12.25      13.13      13.68         1.76
+hue                                1.06       0.69       1.07         1.63
+proanthocyanins                    1.62       1.15       1.92         1.36
+nonflavanoid_phenols               0.36       0.45       0.29         1.28
+malic_acid                         1.90       3.31       2.00         1.26
+alcalinity_of_ash                 20.06      21.24      17.46         1.13
+magnesium                         92.74      98.67     107.97         1.07
+ash                                2.23       2.42       2.47         0.86
+
+The features that separate the clusters most are the ones to look at first.
+
+======================================================================
+8. Plot in 2D with PCA
+======================================================================
+Two PCA components keep 55.4% of the variance.
+saved wine_clusters.png
